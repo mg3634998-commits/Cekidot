@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c2a22">
+<title>Cekidot — Photobooth Online</title>
+<meta name="description" content="Buat photo strip langsung dari kamera atau foto pilihanmu. Atur gaya, warna, filter, dan latar, lalu simpan sebagai gambar atau animasi.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="Cekidot — Photobooth Online">
+<meta property="og:description" content="Buat photo strip langsung dari kamera atau foto pilihanmu. Atur gaya, warna, filter, dan latar, lalu simpan hasilnya.">
+<meta name="twitter:card" content="summary">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self'; form-action 'self'">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<div class="boot-screen" id="bootScreen" role="status" aria-live="polite">
+  <div class="boot-card">
+    <span class="boot-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="boot-brand">Cekidot</span>
+    <span class="boot-loading" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="boot-label">Menyiapkan photobooth...</span>
+  </div>
+</div>
+
+<main class="welcome" id="welcome" aria-labelledby="welcomeTitle" inert aria-hidden="true">
+  <div class="welcome-content">
+    <div class="welcome-brand">
+      <span class="brand-pill">Cekidot</span>
+      <span class="brand-note">Photobooth digital</span>
+    </div>
+    <div class="welcome-art" aria-hidden="true">
+      <div class="welcome-strip">
+        <span></span><span></span><span></span>
+      </div>
+      <span class="welcome-spark spark-one">✳</span>
+      <span class="welcome-spark spark-two">✦</span>
+    </div>
+    <p class="welcome-eyebrow">Momen kecil, kenangan besar</p>
+    <h1 id="welcomeTitle">Senyum dulu,<br>ceritanya nanti.</h1>
+    <p class="welcome-copy">Bikin photo strip versimu sendiri. Pilih gaya, atur warna, lalu simpan langsung di perangkat.</p>
+    <button class="btn big welcome-cta" id="btnEnter" type="button">Mulai photobooth <span aria-hidden="true">→</span></button>
+    <p class="welcome-privacy"><span aria-hidden="true">●</span> Foto tetap di perangkatmu. Tidak diunggah ke server.</p>
+  </div>
+</main>
+
+<div class="wrap" id="app" hidden>
+  <h1 class="sr-only">Cekidot, photobooth online</h1>
+  <header class="topbar">
+    <div class="brand-block">
+      <p class="brand-pill">Cekidot</p>
+      <p class="brand-note">Photobooth digital</p>
+    </div>
+    <nav class="topnav" aria-label="Pengaturan">
+      <button class="linkbtn" id="btnHome" type="button">Beranda</button>
+      <button class="linkbtn" id="btnSound" type="button" aria-pressed="true">Suara: Nyala</button>
+      <button class="linkbtn" id="btnTips" type="button">Tips &amp; Privasi</button>
+    </nav>
+  </header>
+
+  <div class="grid">
+    <!-- Kolom kiri: kamera / upload -->
+    <section class="panel capture" aria-label="Pengambilan foto">
+      <div class="panel-head">
+        <div class="tabs" role="group" aria-label="Sumber foto">
+          <button id="tabCam" aria-pressed="true" type="button">Kamera</button>
+          <button id="tabUp" aria-pressed="false" type="button">Upload</button>
+        </div>
+        <div class="head-links">
+          <button class="linkbtn" id="btnReset" type="button">Hapus</button>
+        </div>
+      </div>
+
+      <div class="stage" id="stage">
+        <video id="video" playsinline muted autoplay hidden></video>
+        <div class="msg" id="stageMsg"></div>
+        <div class="count" id="count" hidden></div>
+        <div class="flash" id="flash"></div>
+      </div>
+
+      <div class="controls3" id="camControls">
+        <button class="pillbtn" id="btnTimer" type="button">Timer: 3 dtk</button>
+        <button class="pillbtn" id="btnFlip" type="button">Balik kamera</button>
+        <button class="pillbtn" id="btnMirror" type="button" aria-pressed="true">Cermin: Nyala</button>
+      </div>
+
+      <div class="snaprow">
+        <button class="btn big" id="btnStart" type="button">Ambil 4 foto</button>
+        <button class="btn ghost" id="btnSnap1" type="button">Ambil 1</button>
+        <label class="btn big" id="btnPick" for="file" hidden>Pilih foto</label>
+        <input type="file" id="file" accept="image/*" multiple hidden>
+      </div>
+      <div id="status" role="status" aria-live="polite"></div>
+
+      <div class="group">
+        <div class="label-row">
+          <span class="label">Frame strip</span>
+          <span class="hint">Ketuk slot untuk ulang, ganti, atau simpan</span>
+        </div>
+        <div class="slots" id="slots"></div>
+      </div>
+
+      <div class="slot-edit" id="slotEdit" hidden>
+        <strong id="slotTitle">Frame 1</strong>
+        <div class="slot-actions">
+          <button class="pillbtn" id="btnSlotRetake" type="button">Ulang kamera</button>
+          <button class="pillbtn" id="btnSlotFile" type="button">Ganti file</button>
+          <button class="pillbtn" id="btnSlotSave" type="button">Simpan</button>
+          <button class="pillbtn" id="btnSlotDone" type="button">Selesai</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kolom tengah: pratinjau strip -->
+    <section class="panel preview" aria-label="Pratinjau strip">
+      <div class="preview-head">
+        <div>
+          <span class="eyebrow">Hasilmu</span>
+          <strong>Pratinjau strip</strong>
+        </div>
+        <span class="live-badge"><i></i> Langsung</span>
+      </div>
+      <div class="strip-box" id="resultBox">
+        <canvas id="strip" aria-label="Pratinjau photo strip"></canvas>
+      </div>
+      <p class="note center">Pratinjau langsung. Klik slot foto pada strip untuk mengedit.</p>
+    </section>
+
+    <!-- Kolom kanan: wizard 4 langkah -->
+    <section class="panel wizard" aria-label="Atur strip">
+      <div class="stepper" id="stepper" role="group" aria-label="Langkah">
+        <button class="step" type="button" data-step="1"><span class="num">1</span><span class="lab">Template</span></button>
+        <span class="step-line" aria-hidden="true"></span>
+        <button class="step" type="button" data-step="2"><span class="num">2</span><span class="lab">Tampilan</span></button>
+        <span class="step-line" aria-hidden="true"></span>
+        <button class="step" type="button" data-step="3"><span class="num">3</span><span class="lab">Latar</span></button>
+        <span class="step-line" aria-hidden="true"></span>
+        <button class="step" type="button" data-step="4"><span class="num">4</span><span class="lab">Simpan</span></button>
+      </div>
+
+      <div class="step-pane" id="pane1">
+        <div class="group">
+          <span class="label">Jumlah foto</span>
+          <div class="chips" id="layouts">
+            <button class="chip" type="button" data-v="strip4" aria-pressed="true">4 foto</button>
+            <button class="chip" type="button" data-v="strip3" aria-pressed="false">3 foto</button>
+            <button class="chip" type="button" data-v="grid4" aria-pressed="false">Grid 2×2</button>
+          </div>
+        </div>
+        <div class="group">
+          <span class="label">Pilih template strip</span>
+          <div class="template-grid" id="templates" role="group" aria-label="Pilih gaya strip"></div>
+        </div>
+      </div>
+
+      <div class="step-pane" id="pane2" hidden>
+        <div class="group">
+          <span class="label">Warna kertas</span>
+          <div class="chips" id="frames"></div>
+        </div>
+        <div class="group">
+          <span class="label">Filter foto</span>
+          <div class="filter-row" id="filters"></div>
+        </div>
+        <div class="group">
+          <label class="label" for="caption">Teks di bawah strip</label>
+          <input type="text" id="caption" maxlength="24" value="CEKIDOT">
+          <label class="chk"><input type="checkbox" id="showDate" checked> Tampilkan tanggal</label>
+        </div>
+      </div>
+
+      <div class="step-pane" id="pane3" hidden>
+        <div class="group">
+          <span class="label">Latar strip</span>
+          <div class="bd-grid" id="backdrops" role="group" aria-label="Pilih latar strip"></div>
+        </div>
+      </div>
+
+      <div class="step-pane" id="pane4" hidden>
+        <div class="group">
+          <span class="label">Simpan strip</span>
+          <div class="save-grid">
+            <button class="btn big wide" id="btnDl" type="button">Download strip (PNG)</button>
+            <button class="btn ghost" id="btnGif" type="button">GIF</button>
+            <button class="btn ghost" id="btnVid" type="button">Video 5s</button>
+            <button class="btn ghost" id="btnFull" type="button">Pratinjau penuh</button>
+            <button class="btn ghost" id="btnShare" type="button">Bagikan</button>
+          </div>
+          <p class="note">Kalau download tidak jalan, tekan lama gambar strip lalu pilih Simpan atau Tambahkan ke Foto.</p>
+        </div>
+      </div>
+
+      <div class="wizard-nav">
+        <button class="btn ghost" id="btnBack" type="button">← Kembali</button>
+        <button class="btn" id="btnNext" type="button">Lanjut: Tampilan →</button>
+      </div>
+    </section>
+  </div>
+
+</div>
+
+<footer class="foot">
+  <span>CEKIDOT · MADE BY <a class="instagram-link" href="https://www.instagram.com/agantodd/" target="_blank" rel="noopener noreferrer" aria-label="Instagram @AGANTODD">@AGANTODD</a> · ALL PROCESSING STAYS ON YOUR DEVICE</span>
+</footer>
+
+<div class="overlay" id="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="sheetTitle"></h2>
+      <button class="btn ghost" id="sheetClose" type="button">Tutup</button>
+    </div>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<script src="app.js" defer></script>
+</body>
+</html>
